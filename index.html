@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Free Fire NA y Latam</title>
+  <style>
+    :root {
+      --bg-outer: #0f0a17;
+      --bg-modal: #1a1226;
+      --bg-card: #221936;
+      --bg-card-hover: #2c2047;
+      --border-card: #3b2d5b;
+      --border-active: #a855f7;
+      --text-main: #ffffff;
+      --text-credit: #f5b942;
+      --text-muted: #b8aed0;
+      --success: #22c55e;
+      --accent: #7c3aed;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background: var(--bg-outer);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+    }
+
+    .app-modal {
+      width: 100%;
+      max-width: 440px;
+      background: var(--bg-modal);
+      border: 1px solid #2e2245;
+      border-radius: 22px;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .game-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #4c1d95, #be185d);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 18px;
+      box-shadow: 0 4px 12px rgba(190, 24, 93, 0.4);
+    }
+
+    .title {
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+
+    .close-btn {
+      background: none;
+      border: none;
+      color: #d1c9e0;
+      font-size: 24px;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 8px;
+    }
+
+    .status-bar {
+      background: #140d1e;
+      border: 1px solid var(--border-card);
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+    }
+
+    .user-id-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #221936;
+      border: 1px solid var(--border-card);
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-family: 'Courier New', monospace;
+      font-size: 12px;
+      color: #e9d5ff;
+      cursor: pointer;
+      margin-top: 4px;
+    }
+
+    .saldo-badge {
+      color: var(--text-credit);
+      font-weight: 700;
+    }
+
+    .actions-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .mini-btn {
+      background: transparent;
+      border: 1px solid var(--border-card);
+      color: var(--text-muted);
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .mini-btn:hover {
+      border-color: var(--border-active);
+      color: #fff;
+    }
+
+    .mini-btn.primary {
+      background: rgba(124, 58, 237, 0.25);
+      border-color: var(--border-active);
+      color: #fff;
+    }
+
+    .id-box {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .id-input {
+      flex: 1;
+      background: #140d1e;
+      border: 1px solid var(--border-card);
+      border-radius: 12px;
+      padding: 10px 12px;
+      color: #fff;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .id-input:focus {
+      border-color: var(--border-active);
+    }
+
+    .verify-btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 0 14px;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .player-info {
+      display: none;
+      font-size: 13px;
+      margin-bottom: 12px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: rgba(34, 197, 94, 0.12);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      color: #86efac;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-card);
+      border-radius: 14px;
+      padding: 14px 10px;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .card:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--border-active);
+      transform: translateY(-2px);
+    }
+
+    .card.selected {
+      border-color: var(--border-active);
+      background: #2f214f;
+      box-shadow: 0 0 14px rgba(168, 85, 247, 0.3);
+    }
+
+    .card-title {
+      font-size: 17px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      line-height: 1.2;
+    }
+
+    .price-credit {
+      color: var(--text-credit);
+      font-family: 'Courier New', monospace;
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .price-sub {
+      color: var(--text-muted);
+      font-family: 'Courier New', monospace;
+      font-size: 14px;
+      margin-bottom: 3px;
+    }
+
+    .pay-btn {
+      width: 100%;
+      margin-top: 16px;
+      padding: 13px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(90deg, #7c3aed, #a855f7);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .pay-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 6, 18, 0.85);
+      backdrop-filter: blur(5px);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .overlay.active {
+      display: flex;
+    }
+       .receipt-box {
+      width: 100%;
+      max-width: 360px;
+      background: var(--bg-modal);
+      border: 1.5px solid var(--border-card);
+      border-radius: 20px;
+      padding: 24px 20px;
+      text-align: center;
+      animation: popIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.75); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .check-circle {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: rgba(34, 197, 94, 0.15);
+      border: 3px solid var(--success);
+      margin: 0 auto 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .checkmark {
+      width: 32px;
+      height: 18px;
+      border-left: 4px solid var(--success);
+      border-bottom: 4px solid var(--success);
+      transform: rotate(-45deg) translate(2px, -3px);
+    }
+
+    .receipt-title {
+      font-size: 21px;
+      font-weight: 800;
+      color: var(--success);
+      margin-bottom: 16px;
+    }
+
+    .receipt-details {
+      background: #140d1e;
+      border: 1px solid var(--border-card);
+      border-radius: 12px;
+      padding: 12px 14px;
+      text-align: left;
+      font-size: 13px;
+      margin-bottom: 18px;
+    }
+
+    .receipt-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 6px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      gap: 10px;
+    }
+
+    .receipt-row:last-child {
+      border-bottom: none;
+    }
+
+    .receipt-row span:first-child {
+      color: var(--text-muted);
+    }
+
+    .login-input {
+      width: 100%;
+      background: #140d1e;
+      border: 1px solid var(--border-card);
+      border-radius: 10px;
+      padding: 10px;
+      color: #fff;
+      margin-bottom: 10px;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .feedback-msg {
+      font-size: 12px;
+      margin-bottom: 10px;
+      color: #fca5a5;
+      min-height: 16px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-modal">
+    <div class="header">
+      <div class="header-left">
+        <div class="game-icon">FF</div>
+        <div class="title">Free Fire NA y Latam</div>
+      </div>
+      <button class="close-btn" title="Cerrar">&times;</button>
+    </div>
+
+    <div class="status-bar">
+      <div>
+        <div>Saldo: <span class="saldo-badge" id="userCredits">0.00 Crédito</span></div>
+        <button class="user-id-pill" id="copyMyIdBtn" title="Copiar tu ID">
+          ID: <span id="myUserId">-</span>
+        </button>
+      </div>
+      <div class="actions-row">
+        <button class="mini-btn primary" id="openTransferBtn">Transferir</button>
+        <button class="mini-btn" id="openAdminBtn">Admin</button>
+      </div>
+    </div>
+
+    <div class="id-box">
+      <input type="text" id="playerIdInput" class="id-input" placeholder="Ingresa ID del jugador (ej. 123456789)">
+      <button class="verify-btn" id="verifyBtn">Verificar</button>
+    </div>
+
+    <div class="player-info" id="playerInfo"></div>
+
+    <div class="grid" id="packagesGrid"></div>
+
+    <button class="pay-btn" id="payBtn" disabled>Selecciona un paquete y verifica el ID</button>
+  </div>
+      <!-- Modal de Recarga / Transferencia Exitosa -->
+  <div class="overlay" id="successOverlay">
+    <div class="receipt-box">
+      <div class="check-circle">
+        <div class="checkmark"></div>
+      </div>
+      <div class="receipt-title" id="receiptHeading">¡Recarga Exitosa!</div>
+      <div class="receipt-details" id="receiptDetails"></div>
+      <button class="pay-btn" style="margin-top:0" onclick="closeModal('successOverlay')">Aceptar</button>
+    </div>
+  </div>
+
+  <!-- Modal Transferir Crédito -->
+  <div class="overlay" id="transferOverlay">
+    <div class="receipt-box">
+      <div class="title" style="margin-bottom: 10px;">Transferir Crédito</div>
+      <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 12px;">
+        Tu ID: <strong id="transferFromId" style="color:#e9d5ff"></strong> · Saldo: <strong id="transferBalance" style="color:var(--text-credit)"></strong>
+      </p>
+      <input type="text" id="targetUserIdInput" class="login-input" placeholder="ID destino (ej. USR-849201)">
+      <input type="number" id="transferAmountInput" class="login-input" placeholder="Monto en Crédito (ej. 5.00)" min="0.01" step="0.01">
+      <div class="feedback-msg" id="transferFeedback"></div>
+      <button class="pay-btn" style="margin-top: 4px;" id="confirmTransferBtn">Enviar Crédito</button>
+      <button class="mini-btn" style="margin-top: 10px; width: 100%; padding: 8px;" onclick="closeModal('transferOverlay')">Cancelar</button>
+    </div>
+  </div>
+
+  <!-- Modal Acceso Admin -->
+  <div class="overlay" id="adminOverlay">
+    <div class="receipt-box">
+      <div class="title" style="margin-bottom: 14px;">Acceso Administrador</div>
+      <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 14px;">
+        Las credenciales se validan en el servidor (nunca en el código HTML).
+      </p>
+      <input type="email" id="adminEmail" class="login-input" placeholder="Correo electrónico">
+      <input type="password" id="adminPass" class="login-input" placeholder="Contraseña">
+      <button class="pay-btn" style="margin-top: 6px;" id="adminLoginSubmit">Entrar</button>
+      <button class="mini-btn" style="margin-top: 10px; width: 100%; padding: 8px;" onclick="closeModal('adminOverlay')">Cancelar</button>
+    </div>
+  </div>
+
+  <script>
+    // Precios igualados al valor USDT de la captura, expresados en Crédito
+    const packages = [
+      { id: 1, title: "110", credit: 0.76, usdt: "0.76" },
+      { id: 2, title: "Membresia Semanal", credit: 2.21, usdt: "2.21" },
+      { id: 3, title: "341", credit: 2.27, usdt: "2.27" },
+      { id: 4, title: "572", credit: 3.85, usdt: "3.85" },
+      { id: 5, title: "1166", credit: 7.14, usdt: "7.14" },
+      { id: 6, title: "Membresia Mensual", credit: 10.65, usdt: "10.65" },
+      { id: 7, title: "2398", credit: 14.16, usdt: "14.16" },
+      { id: 8, title: "6160", credit: 36.05, usdt: "36.05" }
+    ];
+
+    const mockPlayers = {
+      "123456789": "xProPlayer_FF",
+      "987654321": "ShadowLatam",
+      "555444333": "FuegoReal99"
+    };
+
+    function getOrCreateUserProfile() {
+      const saved = JSON.parse(localStorage.getItem("ff_user_profile_credit") || "null");
+      if (saved && saved.userId) return saved;
+      const randomNum = Math.floor(100000 + Math.random() * 900000);
+      const profile = { userId: `USR-${randomNum}`, credits: 0 };
+      localStorage.setItem("ff_user_profile_credit", JSON.stringify(profile));
+      return profile;
+    }
+
+    let profile = getOrCreateUserProfile();
+    let selectedPackage = null;
+    let verifiedPlayer = null;
+
+    const grid = document.getElementById("packagesGrid");
+    const payBtn = document.getElementById("payBtn");
+    const userCreditsEl = document.getElementById("userCredits");
+    const myUserIdEl = document.getElementById("myUserId");
+
+    function formatCredit(val) {
+      return `${Number(val).toFixed(2)} Crédito`;
+    }
+
+    function saveProfile() {
+      localStorage.setItem("ff_user_profile_credit", JSON.stringify(profile));
+      syncUI();
+    }
+
+    function syncUI() {
+      myUserIdEl.textContent = profile.userId;
+      userCreditsEl.textContent = formatCredit(profile.credits);
+    }
+
+    function renderPackages() {
+      grid.innerHTML = "";
+      packages.forEach(pkg => {
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `
+          <div class="card-title">${pkg.title}</div>
+          <div class="price-credit">${pkg.credit.toFixed(2)} Crédito</div>
+          <div class="price-sub">${pkg.usdt} USDT</div>
+        `;
+        card.onclick = () => {
+          document.querySelectorAll(".card").forEach(c => c.classList.remove("selected"));
+          card.classList.add("selected");
+          selectedPackage = pkg;
+          updatePayButton();
+        };
+        grid.appendChild(card);
+      });
+    }
+
+    function updatePayButton() {
+      if (selectedPackage && verifiedPlayer) {
+        payBtn.disabled = false;
+        payBtn.textContent = `Recargar ${selectedPackage.title} (${selectedPackage.credit.toFixed(2)} Crédito)`;
+      } else {
+        payBtn.disabled = true;
+        payBtn.textContent = "Selecciona un paquete y verifica el ID";
+      }
+    }
+
+    document.getElementById("copyMyIdBtn").onclick = () => {
+      navigator.clipboard?.writeText(profile.userId);
+      const original = myUserIdEl.textContent;
+      myUserIdEl.textContent = "Copiado!";
+      setTimeout(() => (myUserIdEl.textContent = original), 1200);
+    };
+
+    document.getElementById("verifyBtn").onclick = () => {
+      const id = document.getElementById("playerIdInput").value.trim();
+      const info = document.getElementById("playerInfo");
+
+      if (!id || id.length < 5) {
+        info.style.display = "block";
+        info.style.background = "rgba(239, 68, 68, 0.12)";
+        info.style.borderColor = "rgba(239, 68, 68, 0.4)";
+        info.style.color = "#fca5a5";
+        info.textContent = "Ingresa un ID válido de Free Fire.";
+        verifiedPlayer = null;
+        updatePayButton();
+        return;
+      }
+          const name = mockPlayers[id] || `Jugador_${id.slice(-4)}`;
+      verifiedPlayer = { id, name };
+
+      info.style.display = "block";
+      info.style.background = "rgba(34, 197, 94, 0.12)";
+      info.style.borderColor = "rgba(34, 197, 94, 0.35)";
+      info.style.color = "#86efac";
+      info.textContent = `✔ Jugador verificado: ${name} (ID: ${id})`;
+      updatePayButton();
+    };
+
+    payBtn.onclick = () => {
+      if (!selectedPackage || !verifiedPlayer) return;
+
+      if (profile.credits < selectedPackage.credit) {
+        alert("Créditos insuficientes. Recibe una transferencia o inicia sesión como Admin.");
+        return;
+      }
+
+      profile.credits = Number((profile.credits - selectedPackage.credit).toFixed(2));
+      saveProfile();
+
+      const txNumber = "TX-" + Math.floor(100000000 + Math.random() * 900000000);
+      const fecha = new Date().toLocaleString("es-ES");
+
+      document.getElementById("receiptHeading").textContent = "¡Recarga Exitosa!";
+      document.getElementById("receiptDetails").innerHTML = `
+        <div class="receipt-row"><span>N° Transacción</span><span>${txNumber}</span></div>
+        <div class="receipt-row"><span>ID Usuario</span><span>${profile.userId}</span></div>
+        <div class="receipt-row"><span>ID Jugador</span><span>${verifiedPlayer.id}</span></div>
+        <div class="receipt-row"><span>Nombre</span><span>${verifiedPlayer.name}</span></div>
+        <div class="receipt-row"><span>Paquete</span><span>${selectedPackage.title}</span></div>
+        <div class="receipt-row"><span>Total Pagado</span><span>${selectedPackage.credit.toFixed(2)} Crédito (${selectedPackage.usdt} USDT)</span></div>
+        <div class="receipt-row"><span>Fecha</span><span>${fecha}</span></div>
+      `;
+
+      document.getElementById("successOverlay").classList.add("active");
+    };
+
+    document.getElementById("openTransferBtn").onclick = () => {
+      document.getElementById("transferFromId").textContent = profile.userId;
+      document.getElementById("transferBalance").textContent = formatCredit(profile.credits);
+      document.getElementById("transferFeedback").textContent = "";
+      document.getElementById("targetUserIdInput").value = "";
+      document.getElementById("transferAmountInput").value = "";
+      document.getElementById("transferOverlay").classList.add("active");
+    };
+
+    document.getElementById("confirmTransferBtn").onclick = () => {
+      const targetId = document.getElementById("targetUserIdInput").value.trim().toUpperCase();
+      const amount = Number(document.getElementById("transferAmountInput").value);
+      const feedback = document.getElementById("transferFeedback");
+
+      if (!/^USR-\d{4,}$/.test(targetId)) {
+        feedback.textContent = "Ingresa un ID destino válido (ej. USR-123456).";
+        return;
+      }
+      if (targetId === profile.userId) {
+        feedback.textContent = "No puedes transferir créditos a tu propio ID.";
+        return;
+      }
+      if (!Number.isFinite(amount) || amount <= 0) {
+        feedback.textContent = "Ingresa un monto mayor a 0.";
+        return;
+      }
+      if (amount > profile.credits) {
+        feedback.textContent = "Saldo insuficiente para esta transferencia.";
+        return;
+      }
+
+      profile.credits = Number((profile.credits - amount).toFixed(2));
+      saveProfile();
+      closeModal("transferOverlay");
+
+      const txNumber = "TR-" + Math.floor(100000000 + Math.random() * 900000000);
+      const fecha = new Date().toLocaleString("es-ES");
+
+      document.getElementById("receiptHeading").textContent = "¡Transferencia Exitosa!";
+      document.getElementById("receiptDetails").innerHTML = `
+        <div class="receipt-row"><span>N° Transferencia</span><span>${txNumber}</span></div>
+        <div class="receipt-row"><span>De (ID)</span><span>${profile.userId}</span></div>
+        <div class="receipt-row"><span>Para (ID)</span><span>${targetId}</span></div>
+        <div class="receipt-row"><span>Monto Enviado</span><span>${formatCredit(amount)}</span></div>
+        <div class="receipt-row"><span>Saldo Restante</span><span>${formatCredit(profile.credits)}</span></div>
+        <div class="receipt-row"><span>Fecha</span><span>${fecha}</span></div>
+      `;
+      document.getElementById("successOverlay").classList.add("active");
+    };
+
+    document.getElementById("openAdminBtn").onclick = () => {
+      document.getElementById("adminOverlay").classList.add("active");
+    };
+
+    document.getElementById("adminLoginSubmit").onclick = () => {
+      alert("Conecta este formulario a tu backend (POST /api/admin/login) para validar tu cuenta y asignar créditos de forma segura.");
+      closeModal("adminOverlay");
+    };
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("active");
+    }
+
+    syncUI();
+    renderPackages();
+  </script>
+</body>
+</html>
